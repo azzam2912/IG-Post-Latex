@@ -7,6 +7,8 @@
     "ig-build": "scripts/build.js"
   },
   "scripts": {
+    "ig": "node scripts/build.js ig",
+    "ig-latest": "node scripts/build.js ig-latest",
     "compile": "node scripts/build.js compile",
     "latest": "node scripts/build.js compile-latest",
     "to-images": "node scripts/build.js to-images",

@@ -8,6 +8,15 @@
 %  NO \begin{document}.  All of that lives in preamble.tex and is
 %  pulled in by main.tex, so you never copy the preamble again.
 %
+%  Ready to upload?  node scripts/build.js ig <number>
+%  exports 1080x1350 JPEGs to pdf-to-images/ and warns about bad slides.
+%
+%  Meme / sticker (does not move the text; last thing before \newpage):
+%    \meme[tilt]{width}{x,y}{image}   e.g. \meme[15]{5cm}{4,5}{53-kucing}
+%    x,y = centre in cm from the bottom left; the page is 17 x 21.25.
+%
+%  If you use \maketitle and want a date, write it out: \date{July 11, 2026}.
+%
 %  To preview while writing, set main.tex to \input{Posted-IG/<number>}
 %  and save: autosave rebuilds main.tex into pdfs/main.pdf (see CLAUDE.md).
 %
@@ -34,11 +43,12 @@
 
 \section{Soal}
 % Tulis soal di sini.
+% \meme[15]{5cm}{4,5}{53-kucing}
 
 
 \newpage
-\section{Walkthrough}
-% Ide / motivasi solusi.
+\section{Motivasi}
+% Cerita dan ide awal, dari catatan Azzam (lihat "Gaya tulisan" di CLAUDE.md).
 
 
 \newpage

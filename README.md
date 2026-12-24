@@ -58,6 +58,10 @@ web back-end. Requires `pdflatex` on `PATH` for compiling and `pdftoppm`
 (poppler-utils) on `PATH` for image conversion.
 
 ```bash
+# 0. One step for Instagram      -> pdf-to-images/<name>/slide-01.jpg, ...
+#    compile + 1080x1350 JPEGs + slide check (--hd for 2160x2700)
+node scripts/build.js ig 45
+
 # 1. Compile one post            -> pdfs/<name>.pdf
 node scripts/build.js compile 45
 node scripts/build.js compile Posted-Twitter/01

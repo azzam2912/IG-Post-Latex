@@ -141,7 +141,27 @@ node scripts/build.js compile-latest --dir Posted-Twitter
 node scripts/build.js to-images "pdfs/45 - Iran MO 2018 Round 1.pdf"
 ```
 
-npm aliases: `npm run compile -- 45`, `npm run latest`,
+#### One step to Instagram: `ig`
+
+```bash
+node scripts/build.js ig 53          # compile + export + check, 1080x1350 JPEG
+node scripts/build.js ig 53 --hd     # same, 2160x2700
+node scripts/build.js ig-latest      # newest post
+```
+
+Images land in `pdf-to-images/<post>/slide-01.jpg, slide-02.jpg, ...`, exactly
+4:5, ready to upload. It then checks every slide and prints a `⚠` line for:
+a part that does not fit on one slide, a slide that is empty, nearly empty or
+touching the bottom, content wider than the margin, a first slide that the 3:4
+profile grid would crop, and carousels over the limit (10 through the API, 20
+in the app). Use `ig` rather than `to-images` for anything going to Instagram:
+`to-images` gives 1339x1674 PNGs, which is slightly off 4:5.
+
+**Before calling a post done:** run `ig`, fix each `⚠` or tell the owner why it
+stays, open the images and look at them, and recheck the maths line by line.
+Two published posts (41 and 48) needed a correction in the caption.
+
+npm aliases: `npm run ig -- 53`, `npm run compile -- 45`, `npm run latest`,
 `npm run to-images -- pdfs/45.pdf`. Image DPI via `PDF_DPI` (default 200).
 Output dirs `pdfs/` and `pdf-to-images/` are git-ignored generated artifacts.
 
@@ -174,6 +194,8 @@ relative paths from the repo root would not be found.
 
 ## Writing a new post
 
+0. Get the owner's input first: the problem, 2 to 4 rough sentences for the
+   motivation, and any memes. See "Gaya tulisan" below.
 1. Copy `template.tex` to `Posted-IG/<number> - <Title>.tex` and fill in the
    body (the template shows the usual `Soal` / `Walkthrough` / `Solusi`
    layout, with `\newpage` separating carousel slides). Keep its line-1
@@ -182,6 +204,30 @@ relative paths from the repo root would not be found.
    them as `\includegraphics{0Figure/<name>}`; put vector figures in
    `TikzLatex/` and pull them in with `\input{TikzLatex/<name>}`.
 3. Point `main.tex` at the new file and compile.
+4. Run `node scripts/build.js ig <number>` and clear its warnings.
+
+## Memes and stickers
+
+`\meme[tilt]{width}{x,y}{image}` (in `preamble.tex`) puts an image anywhere on
+the slide, on top of everything, without moving the text:
+
+```latex
+\meme[15]{5cm}{4,5}{53-kucing}   % 0Figure/53-kucing.png, tilted 15 degrees
+```
+
+- `x,y` is the centre of the image in cm from the bottom left (page 17 x 21.25).
+- Write it as the last thing on its slide, before `\newpage`, in a paragraph of
+  its own. At the very top of a slide it would add space above the heading.
+- Images go in `0Figure/` with the post number as prefix. Transparent PNGs look
+  best. The owner supplies the memes: never invent one or take one from the web.
+  This repo is public, so everything in `0Figure/` is too.
+- Never cover the problem statement or a figure. Look at the exported image.
+
+## Dates
+
+`preamble.tex` sets an empty `\date{}`, because `\maketitle` would otherwise
+print the date of the latest build. A post that shows a date sets it itself,
+e.g. `\date{July 11, 2026}`, using the day it is published.
 
 ## Where the problems come from
 
@@ -211,12 +257,71 @@ Convenience macros defined in the style:
 
 `preamble.tex` sets `\pagecolor{bg}` and `\color{ink}` globally.
 
+## Gaya tulisan: suara Azzam
+
+The parts of a post have different voices. Mixing them up is what makes an AI
+draft feel stiff. In posts 50 and 51 the owner kept the AI-written solution
+almost untouched but rewrote the title and, in 51, nearly all of the motivation.
+
+| Part | Voice | Who supplies it |
+|---|---|---|
+| Judul | A hook, short, often funny | AI offers 3 options, owner picks |
+| Soal | Neutral and exact, as in the source | source |
+| Motivasi / cerita | Casual, first person (`aku`), like chatting | **owner's notes**, AI only tidies |
+| Solusi | Clean Indonesian proof, a little relaxed | AI |
+| Caption | 1 to 3 casual lines, may be a joke | AI offers 3 options, owner picks |
+
+**Never invent the story.** How the owner found the problem, what he tried,
+who asked him: only he knows. If he gave no notes, ask for 2 to 4 rough
+sentences ("nemunya di mana, awalnya nyoba apa, bagian mana yang nyebelin").
+If he does not want to, write a short motivation about the maths idea only,
+with no made-up events.
+
+When tidying his notes, keep his words, slang, jokes and asides. Fix typos and
+order; do not make it formal.
+
+### Contoh asli (tulisannya sendiri)
+
+Motivasi:
+
+- Post 48: "Terus di soalnya, $a,b,c$ bilangan real!! yaudah gasekun aja coba euy."
+- Post 49: "atau kebalikannya juga bisa sih... (tapi pas udah dicoba ternyata ngga bisa hahaha)"
+- Post 34: "Motivasinya? Keliatan ngga sih kalau $a,b,c$ nya siklis kayak muter gitu? (sebenernya simetris sih)"
+- Post 40: "Beneran masih stuck? Yaudah, liat solusi, hehehe."
+- Post 45: "Yang jadi masalah adalah buktiinnya :))))"
+- Post 51: "Ya, random aja pas nemu ini kayak, "bro, ini soal apaan aneh juga""
+
+Judul, draf AI lalu versinya:
+
+- "Japan JMO Preliminary 2025" menjadi "Soal Jepang, Pake Teknik Bulgaria, Ditemuin Orang Amerika"
+- Lainnya: "Ketaksamaan yang *innocent* tapi caranya hah hoh"
+
+Caption:
+
+- "Hah hoh meow meow"
+- "Kasian ya Jepang di World Cup..."
+- "Round 1 alias level pertamanya aja udah berasa level OSN SMA nya sini."
+
+### Ciri khasnya
+
+- `ngga`, `kalo`, `udah`, `nemu`, `liat`, `gini`, `yaudah`, `kayak`, `pas`, `terus`, `nah`.
+- Talks to the reader with short questions: "Stuck?", "Nyadar sesuatu?"
+- Asides in brackets, often undercutting himself.
+- English mixed in, in italics: *in disguise*, *angle chasing*, *time skip*.
+- Admits dead ends: what he tried first and why it failed.
+- Emoticons like `:)`, `=D`, `x_x`, at most one or two per post.
+
+Do not stack all of these in one paragraph, that reads as parody. And do not
+reuse the sentences above in a new post: they show the tone, they are not stock
+phrases. Slang stays out of `Soal` and out of the proof steps in `Solusi`.
+
 ## Writing style: avoid AI-sounding prose
 
 Posts here are written in Indonesian, in the owner's own voice. A solution can
 be completely correct and still read as machine-written. Before finishing any
 prose (walkthroughs, solutions, problem statements, commit messages, chat
-replies) in this repo, read the checklist
+replies) in this repo, read the checklist (it exists only on the owner's
+laptop; in a cloud session, use the table below and "Gaya tulisan" above)
 `/Users/xeratha-hagavi/LaTeX Project/Privat-Olimpiade-Matematika-utility/humanizer-id-skills.md`
 and apply its 21 patterns; the table below is only the short version. Standard
 proof connectives (`Dengan demikian`, `Akibatnya`, `Jadi`, `Perhatikan

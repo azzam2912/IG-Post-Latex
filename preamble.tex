@@ -92,5 +92,32 @@
 }
 \makeatother
 
+% Meme / sticker placed freely on the slide, on top of everything, without
+% moving the text:
+%   \meme[tilt]{width}{x,y}{image}
+%   \meme[15]{5cm}{4,5}{53-kucing}     (0Figure/53-kucing.png, tilted 15 degrees)
+% (x,y) is the CENTRE of the image in cm from the bottom left corner; the page
+% is 17 x 21.25. Write it as the last thing on its slide, before \newpage, in a
+% paragraph of its own. Needs two pdflatex passes (every recipe here does two).
+\newcommand{\memepic}[4]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[rotate=#1,inner sep=0pt] at ($(current page.south west)+(#3)$)
+      {\includegraphics[width=#2]{#4}};
+  \end{tikzpicture}}
+\newcommand{\meme}[4][0]{%
+  \ifvmode
+    % Zero-size box, no interline glue: the text around it does not move.
+    \dimen0=\prevdepth
+    \nointerlineskip
+    \vbox to 0pt{\vss\hbox to 0pt{\memepic{#1}{#2}{#3}{#4}\hss}}%
+    \prevdepth=\dimen0
+  \else
+    \memepic{#1}{#2}{#3}{#4}%
+  \fi}
+
+% \maketitle would otherwise print TODAY's date, which changes on every rebuild.
+% A post that wants a date sets its own, e.g. \date{July 11, 2026}.
+\date{}
+
 % Look for figures both at the repo root and inside the post folders.
 \graphicspath{{./}{./0Figure/}{./Posted-IG/}{./Posted-Twitter/}}
